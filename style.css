@@ -25,3 +25,47 @@
 @media(max-width:760px){.utility-main{padding-block:28px 40px}.saved-grid,.embed-builder{grid-template-columns:1fr}.utility-panel{padding:17px}.scenario-chart{padding:16px;margin-top:14px}.scenario-row{gap:8px;grid-template-columns:minmax(72px,1fr) minmax(40px,1fr) minmax(70px,1fr);padding:8px}.scenario-x,.scenario-y{font-size:12px}.panel-actions{gap:4px}.panel-actions .plain{font-size:12px}.header-cta{display:flex}.header-cta span{display:none}.embed-main .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){.header-inner{gap:7px}.header-cta{font-size:11px;padding:0 7px}.theme-toggle{width:38px;min-width:38px}.panel-head{align-items:flex-start}.panel-actions{max-width:160px}.embed-main .fields{grid-template-columns:1fr}.embed-main{padding:10px}.scenario-row{grid-template-columns:minmax(68px,1fr) minmax(35px,.65fr) minmax(65px,1fr)}}
 @media print{.scenario-chart,.embed-credit,.local-note,.panel-actions,.calc-panel,.share-box{display:none!important}.print-summary{display:block;margin:18px 0}.print-summary dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.print-summary dl div{border-bottom:1px solid #ccc;padding:5px}.print-summary dt{font-size:12px;color:#444}.print-summary dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}.result-panel,.explain article{color:#151515!important;background:#fff!important}.tool-main{padding:0}.result-number strong,.result-number span{overflow-wrap:anywhere}.tool-heading p{color:#444}.result-actions,#scenario-chart{display:none!important}}
+
+/* Calcfield 1.6 — a quieter, cohesive visual identity. */
+:root{--bg:#f5f6f2;--surface2:#eef1eb;--ink:#14271e;--line:#dbe2d9;--r:18px;--max:1240px}
+:root[data-theme="dark"]{--bg:#111814;--surface:#1b2720;--surface2:#24332a;--line:#3b4b40;--ink:#f0f5ee;--muted:#bac9bf;--hero:#152b21}
+.brand{font-weight:800;letter-spacing:-.065em}
+.brand img{border-radius:11px}
+.header-inner{gap:24px}
+.hero{background:var(--hero)}
+.hero-inner{padding-block:clamp(44px,6vw,86px)}
+.hero h1{font-weight:780;letter-spacing:-.068em}
+.hero-desc{max-width:490px}
+.hero::after{top:-170px;right:-100px;width:450px;height:450px;box-shadow:0 0 0 46px #a5d29c09,0 0 0 92px #a5d29c06,0 0 0 138px #a5d29c04}
+.quick-panel{border-radius:22px;box-shadow:0 24px 54px #08110c40}
+.quick-result output,.result-number strong{font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.card-icon{color:#356148;background:#e6eedf;border:1px solid #d5e2d0;font-size:0}
+.card-icon svg{width:23px;height:23px;display:block;flex:none}
+.card-icon.math{color:#5e5595;background:#eeebfa;border-color:#e0daf2}
+.card-icon.everyday{color:#825924;background:#f6ebd8;border-color:#ecddc0}
+.card-icon.convert{color:#35657c;background:#e5eff4;border-color:#d4e4ec}
+.card-icon.sport{color:#79516b;background:#f4e8f0;border-color:#ead8e5}
+:root[data-theme="dark"] .card-icon{color:#b9e4a0;background:#2c4032;border-color:#455d48}
+:root[data-theme="dark"] .card-icon.math{color:#c4b9f5;background:#37324c;border-color:#504967}
+:root[data-theme="dark"] .card-icon.everyday{color:#f1c987;background:#473c2d;border-color:#604d34}
+:root[data-theme="dark"] .card-icon.convert{color:#9cd4ea;background:#263d48;border-color:#3a5666}
+:root[data-theme="dark"] .card-icon.sport{color:#ebbee1;background:#443244;border-color:#604760}
+:root[data-theme="dark"] .quick-panel .card-icon{color:#356148;background:#e6eedf;border-color:#d5e2d0}
+.tool-heading .card-icon svg{width:29px;height:29px}
+.category-card .card-icon svg{width:21px;height:21px}
+.tool-card{border-radius:17px;padding:19px;gap:15px;box-shadow:0 2px 5px #14271b04}
+.tool-card h3{letter-spacing:-.025em;font-weight:730}
+.tool-card p{line-height:1.55}
+.category-card{border-radius:15px}
+.featured-card{border-top:2px solid var(--line)}
+.featured-card:hover{border-color:var(--focus)}
+.measurement-guide{margin:20px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--surface2);overflow:hidden}
+.measurement-guide svg{width:100%;height:auto;max-height:180px;display:block;padding:12px 20px 0;color:var(--muted)}
+.measurement-guide .diagram-face{fill:var(--surface);stroke:var(--muted)}
+.measurement-guide .diagram-dim{stroke:var(--link);stroke-dasharray:3 3}
+.measurement-guide figcaption{display:grid;gap:5px;padding:14px 17px 16px;font-size:13px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line)}
+.measurement-guide figcaption strong{color:var(--ink);font-size:14px}
+.measurement-guide figcaption small{font-size:11px}
+@media(max-width:700px){.hero-inner{padding-block:40px 44px}.hero h1{letter-spacing:-.055em}.tool-card{padding:15px;gap:12px}.tool-heading .card-icon svg{width:25px;height:25px}.category-card .card-icon svg{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{.measurement-guide{break-inside:avoid}}
