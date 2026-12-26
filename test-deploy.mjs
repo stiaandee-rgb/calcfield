@@ -1,0 +1,40 @@
+// Temporarily exercise explicit configuration gates, then restore the original configuration.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,readdir,access} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import api from '../owner/config.js';
+const root=new URL('../',import.meta.url),configPath=new URL('owner/site-config.json',root);
+const original=await readFile(configPath,'utf8'),read=p=>readFile(new URL(p,root),'utf8'),exists=async p=>{try{await access(new URL(p,root));return true}catch{return false}};
+const build=()=>{const env={...process.env};delete env.SITE_URL;delete env.GOOGLE_SITE_VERIFICATION;const r=spawnSync(process.execPath,[fileURLToPath(new URL('scripts/deploy.mjs',root))],{cwd:fileURLToPath(root),env,encoding:'utf8'});assert.equal(r.status,0,r.stderr);};
+const sample={...api.defaults(),siteUrl:'https://example.invalid',searchConsoleToken:'testtoken_TEST123',adsensePublisherId:'ca-pub-1234567890123456',publishAdsTxt:true,analyticsEnabled:true,analyticsToken:'1234567890abcdef1234567890abcdef',analyticsReviewed:true,operatorName:'Test <operator>',contactEmail:'test@example.invalid'};
+assert.throws(()=>api.validate({...sample,siteUrl:'javascript:bad'}));
+assert.throws(()=>api.validate({...sample,siteUrl:'https://example.invalid/path'}));
+assert.throws(()=>api.validate({...sample,searchConsoleToken:'"<script>'}));
+assert.throws(()=>api.validate({...sample,adsensePublisherId:'pub-123'}));
+assert.throws(()=>api.validate({...sample,analyticsReviewed:false}));
+assert.throws(()=>api.validate({...sample,operatorName:''}));
+assert.throws(()=>api.validate({...sample,analyticsToken:'bad'}));
+assert.throws(()=>api.validate({...sample,publishAdsTxt:true,adsensePublisherId:''}));
+assert.throws(()=>api.validate({...sample,analyticsEnabled:'true'}));
+assert.equal(api.validate(sample).adsensePublisherId,'pub-1234567890123456');
+try{
+ await writeFile(configPath,JSON.stringify(sample));build();
+ const home=await read('dist/index.html'),privacy=await read('dist/privacy.html'),embed=await read('dist/embed/gravel/index.html'),personal=await read('dist/my-tools.html'),headers=await read('dist/_headers');
+ assert.ok(home.includes('name="google-site-verification" content="testtoken_TEST123"'));
+ assert.ok(home.includes('name="google-adsense-account" content="ca-pub-1234567890123456"'));
+ assert.ok(home.includes('metrics.js'));assert.ok((await read('dist/tools/gravel/index.html')).includes('metrics.js'));
+ for(const s of [embed,personal,await read('dist/404.html')])assert.ok(!s.includes('metrics.js'));
+ assert.ok(privacy.includes('Web Analytics is enabled'));assert.ok(privacy.includes('Test &lt;operator&gt;'));assert.ok(privacy.includes('mailto:test@example.invalid'));
+ assert.ok(headers.includes('https://static.cloudflareinsights.com'));assert.ok(!headers.split('/embed/*')[1].includes('https://static.cloudflareinsights.com'));
+ assert.equal(await read('dist/ads.txt'),'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+ assert.ok((await read('dist/sitemap.xml')).includes('https://example.invalid/'));
+ assert.ok(!home.includes('pagead2.googlesyndication.com'));
+ await writeFile(configPath,JSON.stringify(api.defaults()));build();
+ assert.ok(!(await exists('dist/ads.txt')));assert.ok(!(await exists('dist/sitemap.xml')));
+ assert.ok(!(await read('dist/index.html')).includes('metrics.js'));assert.ok(!(await read('dist/_headers')).includes('https://static.cloudflareinsights.com'));
+ const actual=(await readdir(new URL('dist/',root))).sort();
+ assert.deepEqual(actual,['404.html','_headers','about.html','assets','categories','embed','embed-tools.html','index.html','my-tools.html','privacy.html','robots.txt','tools'].sort());
+ for(const x of ['owner','owner/site-config.json','scripts','RESEARCH.md','MONETIZATION.md','README.md'])assert.ok(!(await exists('dist/'+x)),x);
+ console.log('Config validation, enabled/disabled analytics, verification metadata, ads.txt removal, escaping, CSP and deployment isolation verified. No advertising script.');
+}finally{await writeFile(configPath,original);build()}
